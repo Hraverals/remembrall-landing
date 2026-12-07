@@ -78,6 +78,8 @@ body.show-notes #counter{bottom:calc(34vh + 12px)}
   #stage section.fade-in{animation:none}
   #stage [data-build-in]{opacity:1!important;animation:none!important}
   #notes,#counter{display:none!important}
+  /* 시나리오 애니메이션 장(rmd-player iframe)은 PDF 에서 뺀다. 슬라이드의 인라인 display 를 이겨야 해서 !important */
+  #stage section:has(iframe[src*="rmd-player"]){display:none!important}
 }
 </style>
 </head>
