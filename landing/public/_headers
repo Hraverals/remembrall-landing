@@ -2,10 +2,14 @@
 # 한 요청에 여러 규칙이 걸리면 헤더가 합쳐지고 같은 헤더는 쉼표로 이어 붙는다.
 # 그래서 Cache-Control 규칙끼리는 경로가 겹치지 않게 두고, /* 에는 Cache-Control 이 아닌 헤더만 둔다.
 
-# 모든 응답: 기본 보안 헤더 두 줄.
+# 모든 응답: 기본 보안 헤더와 iframe 허용 범위.
+# frame-ancestors 만 둔다(다른 CSP 지시어는 없다). 이 사이트를 iframe 으로 넣을 수 있는 곳은
+# 같은 출처, 포트폴리오(hraverals.dev 와 그 하위 도메인), 포트폴리오 개발 서버(localhost:4321)뿐이다. 그 밖에서는 브라우저가 막는다(클릭재킹 방지).
+# CSP 를 내는 규칙은 이것 하나여야 한다. 다른 규칙이 또 내면 쉼표로 이어 붙어 정책이 두 개가 되고, 둘 다 만족해야 한다.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: frame-ancestors 'self' https://hraverals.dev https://*.hraverals.dev http://localhost:4321
 
 # Vite 가 해시를 붙인 파일(JS · CSS · 사진 · 폰트). 내용이 바뀌면 이름이 바뀐다.
 /assets/*

@@ -2,12 +2,14 @@
 // 폰 뒤에는 바랜 사진 카드 세 장을 겹친다(앱 00a 일러스트의 회전값). 폰 폭 화면에서는 숨긴다.
 // 폰 안 화면은 스토리 시계(useDemoPlayback)가 정한다. 처음부터 t=0(Shorts)이고, 동작 줄이기 · 불러오기 실패면 08 정지 화면이다.
 // 오른쪽 아래 카드(data-demo-memory)는 08 사진이 풀릴 때 같이 원래 색으로 돌아온다. 개발 서버에서만 시간 패널이 뜬다.
+// 임베드 모드(?embed=1)에서는 재생 컨트롤을 넣지 않는다. 자막 칸은 그리드 자리가 고정이라 위치가 그대로다.
 import { lazy, Suspense, useRef } from "react";
 
 import { photo, type PhotoId } from "../assets/photos";
 import { DemoControls } from "../demo/DemoControls";
 import { DemoScreen } from "../demo/DemoScreen";
 import { useDemoPlayback } from "../demo/useDemoPlayback";
+import { EMBED } from "../embed";
 import { APK_URL } from "../links";
 import { PhoneFrame } from "./PhoneFrame";
 
@@ -83,7 +85,9 @@ export function Hero() {
                 <PhoneFrame
                     label={still ? STILL_LABEL : DEMO_LABEL}
                     captions={playback.snapshot.captions}
-                    controls={<DemoControls playback={playback} />}
+                    controls={
+                        EMBED ? null : <DemoControls playback={playback} />
+                    }
                 >
                     <DemoScreen snapshot={playback.snapshot} />
                 </PhoneFrame>

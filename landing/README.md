@@ -39,7 +39,28 @@ REMEMBRALL 앱 소개 페이지(Vite + React 정적 사이트)를 Cloudflare Pag
 | `/tech-spec`                                                       | `public, max-age=0, must-revalidate`  |
 | `/og.png`, `/favicon.ico`, `/icon-32.png`, `/apple-touch-icon.png` | `public, max-age=3600`                |
 
-모든 응답에 `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` 을 붙인다. 한 요청에 여러 규칙이 걸리면 같은 헤더가 쉼표로 이어 붙으므로 `Cache-Control` 규칙끼리는 경로가 겹치지 않게 둔다.
+모든 응답에 `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Content-Security-Policy: frame-ancestors 'self' https://hraverals.dev https://*.hraverals.dev http://localhost:4321` 을 붙인다. 한 요청에 여러 규칙이 걸리면 같은 헤더가 쉼표로 이어 붙으므로 `Cache-Control` 규칙끼리는 경로가 겹치지 않게 둔다.
+
+### iframe 임베드
+
+포트폴리오(hraverals.dev)가 첫 화면을 iframe 으로 보여 준다(iframe 은 `pointer-events: none`, 누르면 위에 덮은 링크가 새 탭으로 연다).
+
+- 주소에 `?embed=1` 을 붙이면 폰 아래 재생 컨트롤(일시정지 · 다시 보기)만 숨긴다(`src/embed.ts`). 그 밖의 화면 · 데모 자동 재생 · 반복은 같다.
+- 기준 크기는 1600×900 이다. 이 크기에서 데스크톱 첫 화면(머리글 · 히어로 카피 · 폰 · 자막)이 다 들어간다.
+- iframe 으로 넣을 수 있는 곳은 `_headers` 의 `frame-ancestors` 가 정한다. 허용할 곳이 늘면 그 줄에 출처를 더한다. CSP 를 내는 규칙은 `/*` 하나로 둔다.
+- 데모는 iframe 이 화면에 15% 이상 보일 때만 돈다(화면 밖 · 탭 숨김이면 멈춤). 보는 사람이 동작 줄이기를 켰으면 정지 화면이다.
+
+```html
+<iframe
+    src="https://remembrall-landing.pages.dev/?embed=1"
+    width="1600"
+    height="900"
+    title="REMEMBRALL 소개 페이지"
+    loading="lazy"
+    tabindex="-1"
+    style="border: 0; pointer-events: none"
+></iframe>
+```
 
 ## 문서 페이지
 
@@ -116,14 +137,16 @@ gh release create v1.0.0 ./remembrall.apk --title "REMEMBRALL 1.0.0" --notes "�
     curl -sI https://<주소>/assets/<js 파일 이름>   # Cache-Control: ... immutable
     curl -sI https://<주소>/                         # max-age=0, must-revalidate
     curl -sI https://<주소>/og.png                   # max-age=3600
+    curl -sI "https://<주소>/?embed=1" | grep -i content-security-policy   # frame-ancestors 'self' https://hraverals.dev ...
     ```
-3. **메타**: 페이지 소스에서 `og:url` 과 `og:image` 가 `https://<주소>/...` 절대 주소인지 본다.
-4. **APK**: `curl -sIL <APK 주소>` 가 302 를 거쳐 200 으로 끝나는지, 버튼을 눌러 실제로 내려받아지는지 본다.
-5. **OG 미리보기**
+3. **iframe 허용 범위**: 허용한 곳(포트폴리오 또는 `http://localhost:4321` 개발 서버)에서는 `?embed=1` iframe 이 뜨고 데모가 돌며 재생 버튼이 없는지 본다. 허용하지 않은 곳(예: 다른 사이트의 개발자 도구 콘솔에서 iframe 을 만들어 넣기)에서는 빈 칸이 되고 콘솔에 `Refused to frame ... frame-ancestors` 가 찍히는지 본다.
+4. **메타**: 페이지 소스에서 `og:url` 과 `og:image` 가 `https://<주소>/...` 절대 주소인지 본다.
+5. **APK**: `curl -sIL <APK 주소>` 가 302 를 거쳐 200 으로 끝나는지, 버튼을 눌러 실제로 내려받아지는지 본다.
+6. **OG 미리보기**
     - Facebook Sharing Debugger(developers.facebook.com/tools/debug) → **Scrape Again**
     - LinkedIn Post Inspector
     - X 는 카드 검사기가 없어져 글쓰기 창에 붙여 넣어 본다.
     - Slack · Discord 에 붙여 넣어 본다.
-6. **카카오톡**: 카카오는 한 번 읽은 미리보기를 캐시에 둔다. **Kakao Developers 공유 디버거**(developers.kakao.com/tool/debugger/sharing, 카카오 계정 로그인 필요)에 주소를 넣고 **캐시 초기화**를 누른 뒤 채팅방에 링크를 보내 확인한다. og.png 나 문구를 바꾼 뒤에도 같은 방법으로 갱신한다.
+7. **카카오톡**: 카카오는 한 번 읽은 미리보기를 캐시에 둔다. **Kakao Developers 공유 디버거**(developers.kakao.com/tool/debugger/sharing, 카카오 계정 로그인 필요)에 주소를 넣고 **캐시 초기화**를 누른 뒤 채팅방에 링크를 보내 확인한다. og.png 나 문구를 바꾼 뒤에도 같은 방법으로 갱신한다.
 
 OG 이미지를 바꿀 때는 `npm run og` 로 `public/og.png` 를 다시 만든다(설치된 Edge 를 쓴다. Chrome 만 있으면 `OG_BROWSER_CHANNEL=chrome npm run og`).
